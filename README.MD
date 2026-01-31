@@ -7,7 +7,7 @@ The focus of this project is to explain system thinking — how inputs are evalu
 ---
 
 Live Demo  
-https://yourusername.github.io/ai-decision-system/
+https://jevinkanani07.github.io/Ai-Decision-System/
 
 ---
 

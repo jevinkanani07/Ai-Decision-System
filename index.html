@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How AI Makes Decisions</title>
+    <meta name="description" content="An interactive AI system demo showing how machines analyze situations and choose actions in real time.">
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        h1, h2, h3 {
+            font-weight: 300;
+        }
+        p {
+            margin-bottom: 20px;
+        }
+        a {
+            color: #00d4ff;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        button {
+            background-color: #00d4ff;
+            color: #1a1a1a;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0099cc;
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            position: relative;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="%2300d4ff" opacity="0.1"/></svg>') repeat;
+            opacity: 0.1;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #00d4ff;
+        }
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+        }
+        .hero .buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        section:nth-child(even) {
+            background-color: #2a2a2a;
+        }
+
+        /* Interactive Simulator */
+        .simulator {
+            text-align: center;
+        }
+        .scenarios {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        .scenario-card {
+            background-color: #333;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 200px;
+        }
+        .scenario-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+        .decision-flow {
+            display: none;
+            margin-top: 40px;
+            text-align: left;
+        }
+        .decision-flow.active {
+            display: block;
+        }
+        .flow-step {
+            background-color: #444;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #00d4ff;
+        }
+        .flow-step h4 {
+            color: #00d4ff;
+        }
+
+        /* Decision Flow Visualization */
+        .flow-visual {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+        }
+        .flow-item {
+            text-align: center;
+            padding: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            width: 150px;
+        }
+        .flow-arrow {
+            font-size: 2rem;
+            color: #00d4ff;
+        }
+
+        /* Backend Logic */
+        .logic-cards {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .logic-card {
+            background-color: #333;
+            padding: 20px;
+            border-radius: 10px;
+            width: 250px;
+            text-align: center;
+        }
+
+        /* Applications */
+        .apps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .app-item {
+            background-color: #333;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        /* Tech Stack */
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .skill {
+            background-color: #00d4ff;
+            color: #1a1a1a;
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+
+        /* About */
+        .about {
+            text-align: center;
+        }
+
+        /* CTA */
+        .cta {
+            text-align: center;
+        }
+        .cta .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="container fade-in">
+            <h1>How AI Makes Decisions</h1>
+            <p>An interactive AI system demo showing how machines analyze situations and choose actions in real time.</p>
+            <div class="buttons">
+                <button onclick="scrollToSection('simulator')">Try AI Demo</button>
+                <button onclick="scrollToSection('flow')">View AI Logic</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="simulator" class="simulator">
+        <div class="container fade-in">
+            <h2>Interactive AI Scenario Simulator</h2>
+            <p>Select a scenario to see how the AI analyzes and decides in real time.</p>
+            <div class="scenarios">
+                <div class="scenario-card" onclick="runSimulation('obstacle')">Obstacle Detected</div>
+                <div class="scenario-card" onclick="runSimulation('traffic')">High Traffic Density</div>
+                <div class="scenario-card" onclick="runSimulation('behavior')">Risky User Behavior</div>
+                <div class="scenario-card" onclick="runSimulation('emergency')">Emergency Situation</div>
+            </div>
+            <div id="decision-flow" class="decision-flow">
+                <div class="flow-step">
+                    <h4>AI Inputs</h4>
+                    <p id="inputs">Loading inputs...</p>
+                </div>
+                <div class="flow-step">
+                    <h4>AI Analysis</h4>
+                    <p id="analysis">Processing data...</p>
+                </div>
+                <div class="flow-step">
+                    <h4>AI Decision</h4>
+                    <p id="decision">Calculating...</p>
+                </div>
+                <div class="flow-step">
+                    <h4>Outcome</h4>
+                    <p id="outcome">Awaiting result...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="flow" class="flow">
+        <div class="container fade-in">
+            <h2>AI Decision Flow Visualization</h2>
+            <p>This visual represents the core process of AI decision-making.</p>
+            <div class="flow-visual">
+                <div class="flow-item">
+                    <h3>Input</h3>
+                    <p>Data from sensors or environment.</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">
+                    <h3>Analysis</h3>
+                    <p>Apply rules, predict outcomes.</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">
+                    <h3>Decision</h3>
+                    <p>Choose optimal action.</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">
+                    <h3>Outcome</h3>
+                    <p>Execute and adapt.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="logic">
+        <div class="container fade-in">
+            <h2>Simulated Backend AI Logic</h2>
+            <p>This prototype simulates advanced AI logic for real-time decision-making.</p>
+            <div class="logic-cards">
+                <div class="logic-card">
+                    <h3>Rule-Based Intelligence</h3>
+                    <p>Follows predefined rules to evaluate scenarios.</p>
+                </div>
+                <div class="logic-card">
+                    <h3>Predictive Decision Making</h3>
+                    <p>Uses data to forecast and mitigate risks.</p>
+                </div>
+                <div class="logic-card">
+                    <h3>Adaptive Behavior</h3>
+                    <p>Learns and adjusts based on outcomes.</p>
+                </div>
+                <div class="logic-card">
+                    <h3>Risk Evaluation</h3>
+                    <p>Assesses probabilities and prioritizes safety.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="applications">
+        <div class="container fade-in">
+            <h2>Real-World Applications</h2>
+            <p>This AI system can enhance various domains.</p>
+            <div class="apps">
+                <div class="app-item">
+                    <h3>Smart Driving Assistance</h3>
+                    <p>Autonomous vehicles make split-second decisions.</p>
+                </div>
+                <div class="app-item">
+                    <h3>Traffic Safety Systems</h3>
+                    <p>Optimizes flow and prevents accidents.</p>
+                </div>
+                <div class="app-item">
+                    <h3>Automation Tools</h3>
+                    <p>Streamlines industrial processes.</p>
+                </div>
+                <div class="app-item">
+                    <h3>Intelligent Software Products</h3>
+                    <p>Enhances user experience with smart responses.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tech-stack">
+        <div class="container fade-in">
+            <h2>Tech Stack & Skills Demonstrated</h2>
+            <div class="skills">
+                <div class="skill">AI System Thinking</div>
+                <div class="skill">Decision Logic Design</div>
+                <div class="skill">Product Prototyping</div>
+                <div class="skill">Human-AI Interaction</div>
+                <div class="skill">Frontend Development</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about">
+        <div class="container fade-in">
+            <h2>About the Creator</h2>
+			<h4> My Name Is Jevin Kanani </h4>
+            <p>I am a student exploring how artificial intelligence can be applied to real-world systems. This project was built entirely using AI tools to demonstrate how AI thinks, analyzes, and makes decisions.</p>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="container fade-in">
+            <h2>Ready to Explore AI Opportunities?</h2>
+            <div class="buttons">
+                <button onclick="scrollToSection('simulator')">Explore the Demo</button>
+				<a href="https://www.linkedin.com/in/jevin-kanani-490744377?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank"><button>Connect on LinkedIn</button></a>
+				<a href="https://github.com/jevinkanani07" target="_blank"><button>Connect on </button></a>
+            </div>
+            <p>Discuss AI systems and potential collaborations.</p>
+        </div>
+    </section>
+    <script>
+        // Smooth scroll to sections
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Intersection Observer for fade-in animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Simulation logic
+        const scenarios = {
+            obstacle: {
+                inputs: "Sensor data: Object at 10m ahead, speed 60km/h.",
+                analysis: "Evaluating distance, speed, and collision risk.",
+                decision: "Brake",
+                outcome: "Vehicle decelerates safely to avoid collision."
+            },
+            traffic: {
+                inputs: "Traffic density: High, average speed 20km/h.",
+                analysis: "Predicting congestion and optimal route.",
+                decision: "Slow Down",
+                outcome: "Adjusts speed to maintain safe distance."
+            },
+            behavior: {
+                inputs: "User input: Erratic steering, high speed.",
+                analysis: "Assessing risk of user error.",
+                decision: "Alert User",
+                outcome: "Displays warning and suggests corrective action."
+            },
+            emergency: {
+                inputs: "Emergency signals: Ambulance approaching.",
+                analysis: "Prioritizing safety and yielding.",
+                decision: "Optimize Action",
+                outcome: "Clears path and adjusts vehicle behavior."
+            }
+        };
+
+        function runSimulation(scenario) {
+            const flow = document.getElementById('decision-flow');
+            flow.classList.add('active');
+            const data = scenarios[scenario];
+            document.getElementById('inputs').textContent = data.inputs;
+            setTimeout(() => {
+                document.getElementById('analysis').textContent = data.analysis;
+            }, 1000);
+            setTimeout(() => {
+                document.getElementById('decision').textContent = data.decision;
+            }, 2000);
+            setTimeout(() => {
+                document.getElementById('outcome').textContent = data.outcome;
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
